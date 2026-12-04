@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  FLUTTER_VERSION: "3.41.9"
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: flutter-actions/setup-flutter@v4
+        with:
+          version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+      - name: Dependencies (app)
+        working-directory: app
+        run: flutter pub get
+      - name: Dependencies (cargokit)
+        working-directory: packages/localsend_isolates/rust_builder/cargokit/build_tool
+        run: flutter pub get
+      - name: Analyze
+        working-directory: app
+        run: flutter analyze
+      - name: Test (app)
+        working-directory: app
+        run: flutter test
+      - name: Test (isolates)
+        working-directory: packages/localsend_isolates
+        run: |
+          flutter pub get
+          flutter test
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Setup Rust (version from rust-toolchain.toml)
+        run: rustup toolchain install --profile minimal
+      - uses: Swatinem/rust-cache@v2
+      - name: Clippy (core)
+        working-directory: packages/core
+        run: cargo clippy --features full --all-targets
+      - name: Test (core)
+        working-directory: packages/core
+        run: cargo test --features full
+      - name: Test (signaling server)
+        run: cargo test --package server
+      - name: Check (plugin crate, CLI)
+        run: cargo check --package rust_lib_localsend_app --package localsend-cli
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify web companion
+        working-directory: apps/web-pwa
+        run: node tools/check.mjs

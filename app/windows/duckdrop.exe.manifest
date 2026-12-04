@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
+  <assemblyIdentity version="0.0.0.0" name="duckdrop" />
+  <msix xmlns="urn:schemas-microsoft-com:msix.v1"
+          publisher="CN=DuckDrop, O=DuckDrop"
+          packageName="DuckDrop.App"
+          applicationId="duckdrop"
+        />
+</assembly>

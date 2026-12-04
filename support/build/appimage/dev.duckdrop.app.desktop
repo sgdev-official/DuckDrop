@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=DuckDrop
+Exec=duckdrop
+Icon=duckdrop
+Type=Application
+Terminal=false
+Categories=Utility;
+Comment=
+StartupWMClass=dev.duckdrop.app

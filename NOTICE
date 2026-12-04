@@ -1,0 +1,8 @@
+DuckDrop
+Copyright 2026 DuckDrop contributors
+
+This product is a fork of LocalSend (https://github.com/localsend/localsend),
+Copyright Tien Do Nam and contributors, licensed under the Apache License 2.0.
+
+Protocol code, wire formats, and interoperability behavior remain those of LocalSend.
+Product name, application identifiers, theme, icons, and release tooling were changed.

@@ -1,0 +1,30 @@
+display_name: DuckDrop
+packager: DuckDrop contributors
+packagerEmail: sgdev-official@users.noreply.github.com
+url: https://github.com/sgdev-official/DuckDrop
+buildArch: x86_64
+license: Apache-2.0
+
+icon: assets/img/logo-512.png
+
+requires:
+  # The app links libappindicator3.so.1. Plain "libappindicator" is the GTK2
+  # variant and pulls in gtk2, which the app does not use.
+  - libappindicator-gtk3
+  - xdg-user-dirs
+
+keywords:
+  - Sharing
+  - LAN
+  - Files
+
+generic_name: An open source cross-platform alternative to AirDrop
+summary: Share files easily with DuckDrop (LocalSend-compatible)
+group: Applications/Utilities
+
+categories:
+  - GTK
+  - FileTransfer
+  - Utility
+
+startup_notify: true
