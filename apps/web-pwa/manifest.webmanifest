@@ -1,0 +1,22 @@
+{
+  "name": "DuckDrop Web",
+  "short_name": "DuckDrop",
+  "description": "Zero-install web companion: send and receive files between phones, laptops and LocalSend devices on your Wi-Fi.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#ff6a00",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/duck.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Send files", "url": "./#send" },
+    { "name": "Join a session", "url": "./#join" }
+  ]
+}

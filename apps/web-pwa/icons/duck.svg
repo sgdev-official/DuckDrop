@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="DuckDrop">
+  <rect width="512" height="512" rx="112" fill="#ff6a00"/>
+  <ellipse cx="241" cy="323" rx="131" ry="87" fill="#ffffff"/>
+  <path d="M102 266 L159 323 L110 358 Z" fill="#ffffff"/>
+  <circle cx="335" cy="207" r="69" fill="#ffffff"/>
+  <path d="M387 192 L384 238 L467 214 Z" fill="#d64a00"/>
+  <circle cx="360" cy="185" r="12" fill="#000000"/>
+</svg>
