@@ -12,7 +12,9 @@
 #endif
 
 #define MyAppName "DuckDrop"
-#define MyAppVersion "1.19.0"
+#ifndef MyAppVersion
+  #define MyAppVersion "1.19.0"
+#endif
 #define MyAppPublisher "DuckDrop contributors"
 #define MyAppURL "https://github.com/sgdev-official/DuckDrop"
 #define MyAppExeName "duckdrop.exe"

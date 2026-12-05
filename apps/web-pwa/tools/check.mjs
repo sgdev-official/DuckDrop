@@ -1,5 +1,5 @@
 // Self-check for the web companion. Run: node tools/check.mjs
-// Verifies: ESM syntax, pure helpers, media cache staleness, QR matrix, manifest, shell assets.
+// Verifies: ESM syntax, pure helpers, media cache staleness, QR matrix, manifest, shell assets, version.json.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -167,6 +167,16 @@ check('service worker precache list matches disk, /api never cached', () => {
     assert(fs.existsSync(path.join(ROOT, rel)), 'precached file missing on disk: ' + rel);
   }
   assert(/url\.pathname\.startsWith\('\/api\/'\)/.test(sw), 'api guard missing from sw');
+});
+
+check('version.json matches app/pubspec.yaml', () => {
+  const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
+  const pubspec = fs.readFileSync(path.resolve(ROOT, '../../app/pubspec.yaml'), 'utf8');
+  const m = pubspec.match(/^version:\s*([^+\s]+)/m);
+  assert(m, 'pubspec version missing');
+  eq(v.version, m[1]);
+  eq(v.tag, 'v' + m[1]);
+  assert(Object.keys(v.downloads || {}).length >= 10, 'download links missing');
 });
 
 check('index.html references only existing local files', () => {

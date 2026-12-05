@@ -16,9 +16,13 @@ git push origin v0.1.0
 
 `.github/workflows/build.yml` then:
 
-1. builds Android (3 ABIs), Windows x64, Linux x64, macOS, and the web companion;
+1. builds Android APKs (3 ABIs), a Windows `.exe` installer (plus portable zip),
+   a Linux `.deb` (plus tar), a macOS `.dmg` (plus zip), and the web companion;
 2. writes `sha256.txt` over all artifacts;
 3. creates a GitHub release and attaches everything, if the ref is a `v*` tag.
+
+The web build (and GitHub Pages) also emits `version.json` with the current version and
+links to the matching release assets.
 
 Manual runs (`workflow_dispatch`) produce artifacts and `sha256.txt` without a release.
 
