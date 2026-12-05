@@ -1,18 +1,25 @@
 # Deploy the web companion on Vercel
 
-`apps/web-pwa` is plain static files. The repo-root [`vercel.json`](../vercel.json) declares a
-single Vercel **service** (`web`, root `apps/web-pwa`) and routes every public path to it. No
-build step, no `outputDirectory`, nothing to configure in the dashboard.
+`apps/web-pwa` is plain static files. The repo-root [`vercel.json`](../vercel.json) forces the
+**Other** preset (`framework: null`), skips the build, and serves `apps/web-pwa` as the output
+directory. Forcing `Other` matters: otherwise Vercel detects the repository's `Cargo.toml` /
+Flutter files and tries to build a Rust or Flutter project.
+
+> Vercel **Services** (`services` in `vercel.json`) cannot host a bare static folder — the CLI
+> detects it as `@vercel/static` with no build/dev target and fails with
+> `DEV_SERVICE_START_FAILED: No dev server available for service "web"`. This repo only has one
+> web app, so it uses the normal static preset, not Services. The `cli` is an interactive
+> terminal app and `server` is a long-running WebSocket signaling server; neither is a Vercel
+> web service.
 
 1. Open [vercel.com/new](https://vercel.com/new) and import `sgdev-official/DuckDrop`.
-2. Framework preset: **Services** (Vercel reads the services from `vercel.json`).
+2. Framework Preset: **Other**. Root Directory: **empty** (repository root). Leave the build
+   command empty.
 3. Deploy. Every push to `main` redeploys; no environment variables or secrets are needed.
 
-No service bindings are declared: nothing in this repository calls another service. The `cli`
-is an interactive terminal app with no HTTP entrypoint, and `server` is a long-running
-`axum` WebSocket signaling server that keeps peer state in process memory. Neither is deployed
-here: the Rust function runtime expects a single `vercel_runtime` handler, and instance-pinned
-WebSocket connections (capped at 300s on Hobby) would split paired peers across instances.
+If a project was already created as **Services**, change **Settings → Build and Deployment →
+Framework Preset** to **Other**, clear the Root Directory, save, and redeploy (or delete and
+re-import). The `vercel.json` supplies the output directory, so no dashboard paths are needed.
 
 ## What the deployed site can do
 

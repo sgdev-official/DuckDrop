@@ -19,8 +19,8 @@ host the page offers direct browser-to-browser pairing (and `?demo=1` runs the s
 (Settings -> Pages -> Source: GitHub Actions) once; the workflow then deploys on every change
 to the companion.
 
-Vercel uses the root `vercel.json`, which declares one static service (`web`, root
-`apps/web-pwa`) and routes `/` to it; import the repo and deploy, no settings or secrets.
+Vercel uses the root `vercel.json` with the **Other** static preset (`framework: null`) and
+`outputDirectory: apps/web-pwa`; import the repo and deploy, no settings or secrets.
 Details: [`VERCEL.md`](VERCEL.md).
 
 All asset paths are relative, so a project site under `/<repo>/` works.
