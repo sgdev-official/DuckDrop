@@ -17,7 +17,7 @@ const eq = (a, b, msg) => assert(Object.is(a, b) || JSON.stringify(a) === JSON.s
 
 /* ---------- 1. syntax ---------- */
 check('esm syntax: every js file parses', () => {
-  const files = ['js/app.js', 'js/core/util.js', 'js/core/transport.js', 'js/core/duckmedia.js', 'sw.js'];
+  const files = ['js/app.js', 'js/core/util.js', 'js/core/transport.js', 'js/core/webrtc.js', 'js/core/duckmedia.js', 'sw.js'];
   const tmp = path.join(ROOT, '.check-tmp');
   fs.mkdirSync(tmp, { recursive: true });
   try {
@@ -40,6 +40,7 @@ check('esm syntax: every js file parses', () => {
 const util = await import(pathToFileURL(path.join(ROOT, 'js/core/util.js')).href);
 const { MediaCache, DuckMediaTool } = await import(pathToFileURL(path.join(ROOT, 'js/core/duckmedia.js')).href);
 const { HostTransport, LocalSendDirect, MockTransport } = await import(pathToFileURL(path.join(ROOT, 'js/core/transport.js')).href);
+const { WebRtcTransport, encodeSignal, decodeSignal, signalFromHash } = await import(pathToFileURL(path.join(ROOT, 'js/core/webrtc.js')).href);
 
 /* ---------- 2. pure helpers ---------- */
 check('classify: by mime then extension', () => {
@@ -91,6 +92,22 @@ check('progressPct clamps', () => {
   eq(util.progressPct(20, 10), 100);
   eq(util.progressPct(0, 0), 0);
 });
+
+/* ---------- WebRTC pairing codes (the hosted web's only real transport) ---------- */
+try {
+  const code = await encodeSignal({ type: 'offer', sdp: 'v=0\r\n'.repeat(80) });
+  assert(code[0] === 'z' || code[0] === 'j', 'code prefix missing');
+  const back = await decodeSignal(code);
+  eq(back.type, 'offer');
+  eq(back.sdp, 'v=0\r\n'.repeat(80));
+  eq(signalFromHash('#offer=' + code)?.kind, 'offer');
+  const url = new URL('https://duckdrop.example/app/#answer=' + code);
+  eq(signalFromHash(url.hash)?.code, code);
+  eq(signalFromHash('#join=abc'), null);
+  results.push(['PASS', 'WebRTC pairing codes round-trip and parse from links']);
+} catch (err) {
+  results.push(['FAIL', 'WebRTC pairing codes round-trip and parse from links', err.message]);
+}
 
 /* ---------- 3. media cache: the "stale cache never breaks a transfer" rule ---------- */
 check('cache: hit, size change invalidates, session purge, LRU cap', () => {
@@ -191,7 +208,7 @@ check('index.html references only existing local files', () => {
 /* ---------- 6. transports are swappable ---------- */
 check('transports expose the same surface', () => {
   const methods = ['info', 'peers', 'createSession', 'session', 'sendFiles', 'incoming', 'blob', 'subscribe'];
-  for (const Klass of [HostTransport, LocalSendDirect, MockTransport]) {
+  for (const Klass of [HostTransport, LocalSendDirect, MockTransport, WebRtcTransport]) {
     const proto = Klass.prototype;
     const wanted = Klass === LocalSendDirect ? ['prepareDownload', 'download'] : methods;
     for (const m of wanted) assert(typeof proto[m] === 'function', `${Klass.name}.${m} missing`);

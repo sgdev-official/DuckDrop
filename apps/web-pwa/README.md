@@ -9,6 +9,7 @@ apps/web-pwa/
 ├── css/app.css           light: orange on white · dark: dark orange on #000
 ├── js/app.js             UI wiring, QR, session, transfer orchestration
 ├── js/core/transport.js  HostTransport (relay) · LocalSendDirect (receive) · MockTransport (demo)
+├── js/core/webrtc.js     WebRtcTransport + gzipped offer/answer pairing codes
 ├── js/core/duckmedia.js  DuckMediaTool previews + MediaCache
 ├── js/core/util.js       pure helpers (mime, keys, names, join URLs)
 ├── js/vendor/qrcode.js   qrcode-generator 1.4.4 (MIT, vendored — works offline)
@@ -30,13 +31,29 @@ The dev host serves the app, answers the `/api/host/*` contract, stores uploads 
 and echoes them back as "incoming", so send → receive → preview is testable on one machine.
 It is **not** the real core host: no UDP discovery, no TLS, no LocalSend peer.
 
-A plain static server works too — with no `/api/host/info` the app starts in **demo mode**:
-devices are simulated and files you "send" come back as real received files, so previews,
-caching and the whole UI are exercisable with zero setup.
+A plain static server works too — with no `/api/host/info` the app starts in **direct mode**:
+two browsers pair with a link and transfer over a WebRTC data channel. `?demo=1` forces the
+old simulated flow (devices are simulated and files you "send" come back as real received
+files) when you only want to exercise the UI.
 
 ```powershell
 python -m http.server 8080 --directory apps/web-pwa
 ```
+
+## Direct link (no host)
+
+1. One browser clicks **Create invite** and shows a QR/link (`#offer=…`).
+2. The other opens it, clicks **Accept invite**, and gets an answer link (`#answer=…`).
+3. Paste the answer link into the first browser → **Connect**.
+
+The offer and answer are gzipped into the link, so they fit in a QR. After that the two tabs
+talk straight to each other; no server, account, or app is involved. Both tabs must stay open
+until the files finish. WebRTC uses a public STUN server to find a route; without a TURN relay
+very restrictive NATs can fail, but the same Wi-Fi almost always works.
+
+Deploy it on Vercel with the repo-root `vercel.json` (empty build, serves this folder); if the
+project Root Directory is `apps/web-pwa`, the local `vercel.json` is used instead. See
+[`../../docs/VERCEL.md`](../../docs/VERCEL.md).
 
 Point it at a real host with `?host=` (and `?t=` if the host wants a token):
 
@@ -74,7 +91,7 @@ stand in for a transfer.
 ## Verify
 
 ```powershell
-node tools/check.mjs          # 16 checks: syntax, helpers, cache, QR geometry, manifest, shell assets, version
+node tools/check.mjs          # 17 checks: syntax, helpers, WebRTC codes, cache, QR, manifest, shell, version
 python ../../support/scripts/generate_icons.py   # regenerate every icon from support/branding/duck-logo.png
 ```
 
@@ -83,7 +100,9 @@ and that every precached file is on disk — the two failures that silently brea
 
 ## Status
 
-- Working: session + QR join, device list, drag/drop/paste send with upload progress,
-  received gallery with previews, themes, offline shell, installable manifest.
-- Requires a host: listing real devices and sending to them. Without one, demo only.
-- Not attempted: resumable transfers, PIN UI, direct browser→peer upload (see PROTOCOL.md §3).
+- Working: direct browser-to-browser transfers over WebRTC (pairing link/QR, progress,
+  received previews), session + QR join with a host, device list, drag/drop/paste send with
+  upload progress, themes, offline shell, installable manifest.
+- Requires a host: listing real LocalSend devices and sending to them through the host.
+- Not attempted: resumable transfers, PIN UI, direct browser→peer upload (see PROTOCOL.md §3),
+  TURN relay (very restrictive NATs can block a direct link).

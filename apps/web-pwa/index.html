@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DuckDrop · Web</title>
-<meta name="description" content="Send and receive files between your phone, laptop and LocalSend devices. No install.">
+<meta name="description" content="Pair two browsers and send files directly over WebRTC. No app, no account, no server after load.">
 <meta name="theme-color" content="#ff6a00" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -35,6 +35,16 @@
 </header>
 
 <main>
+  <section class="panel wide" id="directPanel" hidden aria-labelledby="directHeading">
+    <h2 id="directHeading">Direct link <span class="chip" id="directState">not paired</span></h2>
+    <p class="muted small">No app or server needed: pair two browsers and the bytes travel straight between them. Keep both tabs open.</p>
+    <div class="row">
+      <button class="btn primary" id="btnInvite" type="button">Create invite</button>
+      <button class="btn ghost" id="btnAccept" type="button" hidden>Accept invite</button>
+    </div>
+    <p class="muted small" id="directHint"></p>
+  </section>
+
   <section class="panel" aria-labelledby="sendHeading">
     <div class="drop" id="drop">
       <input type="file" id="fileInput" multiple hidden>
@@ -61,6 +71,27 @@
   <p class="mono small" id="qrUrl"></p>
   <p class="muted small">Same Wi-Fi. Camera app opens the browser — nothing to install.</p>
   <button class="btn ghost" id="btnCloseQr" type="button">Close</button>
+</dialog>
+
+<dialog id="linkDialog">
+  <h3>Pair browsers</h3>
+  <div id="linkInvite">
+    <canvas id="linkQr" width="480" height="480" aria-label="Pairing QR code"></canvas>
+    <p class="mono small" id="linkCode"></p>
+    <button class="btn ghost" id="btnCopyInvite" type="button">Copy invite link</button>
+  </div>
+  <div id="answerBox" hidden>
+    <p class="muted small">Send this answer link back to the other browser:</p>
+    <p class="mono small" id="answerCode"></p>
+    <button class="btn ghost" id="btnCopyAnswer" type="button">Copy answer link</button>
+  </div>
+  <div id="connectBox">
+    <label class="muted small" for="answerInput">Paste their answer link</label>
+    <textarea id="answerInput" rows="2" placeholder="https://…/#answer=…"></textarea>
+    <button class="btn primary" id="btnConnect" type="button">Connect</button>
+  </div>
+  <p class="muted small" id="linkStatus"></p>
+  <button class="btn ghost" id="btnCloseLink" type="button">Close</button>
 </dialog>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>

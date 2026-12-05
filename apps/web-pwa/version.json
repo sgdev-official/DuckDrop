@@ -1,20 +1,20 @@
 {
   "name": "DuckDrop",
-  "version": "1.19.0",
-  "build": 65,
-  "tag": "v1.19.0",
+  "version": "1.19.1",
+  "build": 66,
+  "tag": "v1.19.1",
   "released": "2026-12-05",
   "homepage": "https://github.com/sgdev-official/DuckDrop",
   "downloads": {
-    "windows": "https://github.com/sgdev-official/DuckDrop/releases/latest/download/DuckDrop-1.19.0-windows-x64.exe",
-    "windows_portable": "https://github.com/sgdev-official/DuckDrop/releases/latest/download/DuckDrop-1.19.0-windows-x64.zip",
-    "linux_deb": "https://github.com/sgdev-official/DuckDrop/releases/latest/download/DuckDrop-1.19.0-linux-x64.deb",
-    "linux_tar": "https://github.com/sgdev-official/DuckDrop/releases/latest/download/DuckDrop-1.19.0-linux-x64.tar.gz",
-    "macos": "https://github.com/sgdev-official/DuckDrop/releases/latest/download/DuckDrop-1.19.0-macos.dmg",
-    "macos_zip": "https://github.com/sgdev-official/DuckDrop/releases/latest/download/DuckDrop-1.19.0-macos.zip",
-    "android_arm64": "https://github.com/sgdev-official/DuckDrop/releases/latest/download/DuckDrop-1.19.0-android-arm64.apk",
-    "android_armv7": "https://github.com/sgdev-official/DuckDrop/releases/latest/download/DuckDrop-1.19.0-android-armv7.apk",
-    "android_x86_64": "https://github.com/sgdev-official/DuckDrop/releases/latest/download/DuckDrop-1.19.0-android-x86_64.apk",
-    "web": "https://github.com/sgdev-official/DuckDrop/releases/latest/download/DuckDrop-1.19.0-web.zip"
+    "windows": "https://github.com/sgdev-official/DuckDrop/releases/latest/download/DuckDrop-1.19.1-windows-x64.exe",
+    "windows_portable": "https://github.com/sgdev-official/DuckDrop/releases/latest/download/DuckDrop-1.19.1-windows-x64.zip",
+    "linux_deb": "https://github.com/sgdev-official/DuckDrop/releases/latest/download/DuckDrop-1.19.1-linux-x64.deb",
+    "linux_tar": "https://github.com/sgdev-official/DuckDrop/releases/latest/download/DuckDrop-1.19.1-linux-x64.tar.gz",
+    "macos": "https://github.com/sgdev-official/DuckDrop/releases/latest/download/DuckDrop-1.19.1-macos.dmg",
+    "macos_zip": "https://github.com/sgdev-official/DuckDrop/releases/latest/download/DuckDrop-1.19.1-macos.zip",
+    "android_arm64": "https://github.com/sgdev-official/DuckDrop/releases/latest/download/DuckDrop-1.19.1-android-arm64.apk",
+    "android_armv7": "https://github.com/sgdev-official/DuckDrop/releases/latest/download/DuckDrop-1.19.1-android-armv7.apk",
+    "android_x86_64": "https://github.com/sgdev-official/DuckDrop/releases/latest/download/DuckDrop-1.19.1-android-x86_64.apk",
+    "web": "https://github.com/sgdev-official/DuckDrop/releases/latest/download/DuckDrop-1.19.1-web.zip"
   }
 }

@@ -11,13 +11,16 @@ node tools/dev-host.mjs      # http://localhost:4571
 ```
 
 `tools/check.mjs` runs the self-checks used by CI. Any static server also works; without a
-host it starts in demo mode.
+host the page offers direct browser-to-browser pairing (and `?demo=1` runs the simulated flow).
 
 ## Deploy
 
 `.github/workflows/pages.yml` publishes `apps/web-pwa` to GitHub Pages. Enable Pages
 (Settings -> Pages -> Source: GitHub Actions) once; the workflow then deploys on every change
 to the companion.
+
+Vercel uses the root `vercel.json` (empty build, `outputDirectory: apps/web-pwa`); import the
+repo and deploy, no settings or secrets. Details: [`VERCEL.md`](VERCEL.md).
 
 All asset paths are relative, so a project site under `/<repo>/` works.
 
@@ -42,22 +45,32 @@ are embedded in the binary.
 Open the URL from the QR code / link shown in the app. That URL only exists on your LAN and
 while sharing is active.
 
-### The Pages site
+### The hosted site (GitHub Pages or Vercel)
 
-`apps/web-pwa` on GitHub Pages is a preview/demo and a host-aware PWA shell. It cannot be the
-working path for an app on your LAN: the site is HTTPS, so it cannot open LAN sockets and
-cannot call an app's plain-HTTP server (mixed content), and it cannot accept pushed files.
+`apps/web-pwa` on a hosted HTTPS origin is the zero-install web app. Its real transfer path
+is a direct browser-to-browser link over a WebRTC data channel:
 
-Without a host:
+* one side clicks **Create invite** and shares the QR code or `#offer=` link;
+* the other opens it, clicks **Accept invite**, and sends the `#answer=` link back;
+* the first side pastes the answer and both tabs are paired — pick files and send either way.
 
-* demo transfers, previews, caching, themes, offline shell, and installing the PWA;
-* direct downloads from a LocalSend peer that advertises `download: true` and serves plain
-  HTTP.
+Pairing codes are gzipped into the link (so the offer fits a QR), and no server, app, host,
+or account is used after the page loads. WebRTC uses a public STUN server to find a route;
+the same Wi-Fi almost always works, while a very restrictive NAT without TURN can fail.
 
-With a host:
+With a DuckDrop host on the same origin (the bundled dev host, or an embedding app), the page
+uses it instead:
 
 * device discovery and sending to LocalSend peers through the host;
 * QR/`#join=` sessions and the shared transfer list.
+
+`?demo=1` keeps the old simulated flow for UI work.
+
+### Hosted page vs. app-served page
+
+The hosted page cannot be the working path for an *app on your LAN*: it is HTTPS, so it cannot
+call the app's plain-HTTP server (mixed content) and cannot accept pushed files. Use the
+app-served web share URL for that.
 
 Browsers cannot listen for incoming connections, cannot open the UDP multicast socket, and
 reject self-signed HTTPS certificates. That means:

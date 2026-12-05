@@ -1,7 +1,7 @@
 {
   "name": "DuckDrop Web",
   "short_name": "DuckDrop",
-  "description": "Zero-install web companion: send and receive files between phones, laptops and LocalSend devices on your Wi-Fi.",
+  "description": "Pair two browsers and send files directly over WebRTC. No app, account or server after load.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

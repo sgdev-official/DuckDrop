@@ -1,4 +1,5 @@
 import { HostTransport, MockTransport } from './core/transport.js';
+import { WebRtcTransport, signalFromHash } from './core/webrtc.js';
 import { DuckMediaTool, MediaCache } from './core/duckmedia.js';
 import { formatBytes, safeName, progressPct, joinUrlFor, parseJoinHash } from './core/util.js';
 
@@ -6,6 +7,8 @@ const $ = sel => document.querySelector(sel);
 const state = {
   transport: null,
   mode: 'demo',
+  rtc: null,
+  offerCode: '',
   sessionId: '',
   joinUrl: '',
   peers: [],
@@ -16,6 +19,7 @@ const state = {
 };
 const media = new DuckMediaTool({ cache: new MediaCache({ maxBytes: 128 * 1024 * 1024 }) });
 const join = parseJoinHash(location.hash);
+const link = signalFromHash(location.hash);
 
 /* ---------------- theme ---------------- */
 const THEMES = ['auto', 'light', 'dark'];
@@ -41,6 +45,7 @@ paintTheme();
 /* ---------------- boot ---------------- */
 (async function boot() {
   await connect();
+  paintDirect();
   await startSession();
   await Promise.all([loadPeers(), loadIncoming()]);
   subscribe();
@@ -57,11 +62,29 @@ async function connect() {
     state.mode = info.mode || 'host';
     chip(info.name || 'host', 'host');
   } catch (err) {
-    state.transport = new MockTransport();
-    state.mode = 'demo';
-    chip('demo mode', 'demo');
-    const why = err.status === 0 || err.status === 404 ? 'no DuckDrop host on this page' : err.message;
-    toast('Demo mode — ' + why);
+    if (new URLSearchParams(location.search).get('demo') === '1') {
+      state.transport = new MockTransport();
+      state.mode = 'demo';
+      chip('demo mode', 'demo');
+      toast('Demo mode requested');
+      return;
+    }
+    const rtc = new WebRtcTransport({
+      onLink: () => {
+        paintDirect();
+        loadPeers();
+        if ($('#linkDialog').open) $('#linkDialog').close();
+      },
+      onUnlink: () => { paintDirect(); loadPeers(); },
+    });
+    state.rtc = rtc;
+    state.transport = rtc;
+    state.mode = 'direct';
+    chip('direct · not paired', 'direct');
+    $('#directPanel').hidden = false;
+    if (link?.kind === 'offer') {
+      state.offerCode = link.code;
+    }
   }
 }
 
@@ -69,7 +92,11 @@ function chip(text, kind) {
   const el = $('#modeChip');
   el.textContent = text;
   el.dataset.kind = kind;
-  el.title = kind === 'demo' ? 'No host reachable: transfers are simulated in this tab' : 'Connected to DuckDrop core host';
+  el.title = kind === 'demo'
+    ? 'Demo mode: transfers are simulated in this tab'
+    : kind === 'direct'
+      ? 'Direct browser-to-browser link (WebRTC); no host'
+      : 'Connected to DuckDrop core host';
 }
 
 async function startSession() {
@@ -110,7 +137,9 @@ function renderPeers() {
   if (!state.peers.length) {
     const li = document.createElement('li');
     li.className = 'muted small';
-    li.textContent = 'No devices yet. Open DuckDrop on your phone, or start the core host.';
+    li.textContent = state.mode === 'direct'
+      ? 'No browser paired yet. Create an invite, or open the invite link the other browser shows.'
+      : 'No devices yet. Open DuckDrop on your phone, or start the core host.';
     list.append(li);
     return;
   }
@@ -242,6 +271,106 @@ function paintRow(item) {
   row.querySelector('.fill').style.width = item.pct + '%';
 }
 
+/* ---------------- direct link (WebRTC) ---------------- */
+function paintDirect() {
+  if (!state.rtc) return;
+  const linked = !!state.rtc.linked;
+  $('#directState').textContent = linked ? 'paired' : 'not paired';
+  $('#btnInvite').hidden = linked;
+  $('#btnAccept').hidden = linked || !state.offerCode;
+  $('#directHint').textContent = linked
+    ? 'Connected to ' + state.rtc.remoteName + '. Pick files, then tap the paired browser.'
+    : state.offerCode
+      ? 'Invite found. Accept it, then send the answer link back to the sender.'
+      : 'Create an invite, or open the link the other browser shows.';
+  chip(linked ? 'direct · paired' : 'direct · not paired', linked ? 'host' : 'direct');
+}
+
+function linkStatus(text) {
+  $('#linkStatus').textContent = text;
+}
+
+async function createInvite() {
+  if (!state.rtc) { toast('Direct link only works without a host.', true); return; }
+  linkStatus('Creating invite…');
+  try {
+    const code = await state.rtc.createOffer();
+    const url = location.origin + location.pathname + '#offer=' + code;
+    state.offerCode = '';
+    $('#linkCode').textContent = url;
+    $('#answerCode').textContent = '';
+    $('#answerInput').value = '';
+    $('#linkInvite').hidden = false;
+    $('#answerBox').hidden = true;
+    $('#connectBox').hidden = false;
+    drawQr($('#linkQr'), url);
+    linkStatus('Share this QR or link. Then paste the other browser’s answer below.');
+    $('#linkDialog').showModal();
+    paintDirect();
+  } catch (err) {
+    linkStatus('Could not create invite: ' + err.message);
+    toast('Could not create invite: ' + err.message, true);
+  }
+}
+
+async function acceptInvite() {
+  if (!state.rtc || !state.offerCode) return;
+  linkStatus('Accepting invite…');
+  try {
+    const answer = await state.rtc.acceptOffer(state.offerCode);
+    const url = location.origin + location.pathname + '#answer=' + answer;
+    state.offerCode = '';
+    history.replaceState(null, '', location.pathname + location.search);
+    $('#answerCode').textContent = url;
+    $('#linkInvite').hidden = true;
+    $('#answerBox').hidden = false;
+    $('#connectBox').hidden = true;
+    linkStatus('Send this answer link back to the other browser. Keep this tab open.');
+    $('#linkDialog').showModal();
+    paintDirect();
+  } catch (err) {
+    linkStatus('Could not accept invite: ' + err.message);
+    toast('Could not accept invite: ' + err.message, true);
+  }
+}
+
+async function connectAnswer() {
+  if (!state.rtc) return;
+  const text = $('#answerInput').value.trim();
+  if (!text) { linkStatus('Paste the answer link first.'); return; }
+  linkStatus('Connecting…');
+  const btn = $('#btnConnect');
+  btn.disabled = true;
+  try {
+    await state.rtc.acceptAnswer(text);
+    linkStatus('Connected.');
+    $('#linkDialog').close();
+    toast('Browsers paired.');
+    paintDirect();
+    await loadPeers();
+  } catch (err) {
+    linkStatus('Could not connect: ' + err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Copied.');
+  } catch {
+    toast('Copy failed — select the text and copy it.', true);
+  }
+}
+
+$('#btnInvite').addEventListener('click', createInvite);
+$('#btnAccept').addEventListener('click', acceptInvite);
+$('#btnConnect').addEventListener('click', connectAnswer);
+$('#btnCloseLink').addEventListener('click', () => $('#linkDialog').close());
+$('#btnCopyInvite').addEventListener('click', () => copyText($('#linkCode').textContent));
+$('#btnCopyAnswer').addEventListener('click', () => copyText($('#answerCode').textContent));
+
 /* ---------------- incoming ---------------- */
 function subscribe() {
   state.unsub?.();
@@ -290,15 +419,15 @@ function paintCacheNote() {
 
 /* ---------------- QR ---------------- */
 $('#btnJoinQr').addEventListener('click', () => {
+  if (state.mode === 'direct') { createInvite(); return; }
   const dialog = $('#qrDialog');
-  drawQr(state.joinUrl);
+  drawQr($('#qrCanvas'), state.joinUrl);
   $('#qrUrl').textContent = state.joinUrl;
   dialog.showModal();
 });
 $('#btnCloseQr').addEventListener('click', () => $('#qrDialog').close());
 
-function drawQr(text) {
-  const canvas = $('#qrCanvas');
+function drawQr(canvas, text) {
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   try {

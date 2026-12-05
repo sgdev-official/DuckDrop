@@ -71,18 +71,23 @@ real keystore secret before publishing to a store — see [`docs/RELEASING.md`](
 ## Web version
 
 The zero-install companion lives in [`apps/web-pwa`](apps/web-pwa). It is static files, so it
-runs from any origin; `.github/workflows/pages.yml` deploys it to GitHub Pages on demand.
+runs from any origin; `.github/workflows/pages.yml` deploys it to GitHub Pages on demand, and
+the root `vercel.json` deploys it to Vercel.
 
 What a browser can do:
 
-* send and receive in the built-in demo, so the UI and previews work with no setup;
+* **pair two browsers directly** over a WebRTC data channel and transfer files with no app,
+  no host, and no server after the page loads (`Create invite` → scan/click the link → paste
+  the answer link back);
 * download from a LocalSend device that advertises `download: true` over plain HTTP
   (the browser-friendly path in the protocol);
-* join a DuckDrop host session by QR or `#join=` link.
+* join a DuckDrop host session by QR or `#join=` link when a host is reachable;
+* run the old simulated flow with `?demo=1`.
 
 What it cannot do: a page cannot listen on a socket, so it can never *accept* an inbound
-transfer from another phone and never appears in a LocalSend device list. Device discovery
-and sending to real peers need a running DuckDrop host. See [`docs/WEB.md`](docs/WEB.md).
+transfer from another phone and never appears in a LocalSend device list. Pairing a browser to
+the native app directly is not part of LocalSend either; use the app's own web share page for
+that. See [`docs/WEB.md`](docs/WEB.md) and [`docs/VERCEL.md`](docs/VERCEL.md).
 
 ## What changed from upstream LocalSend
 
