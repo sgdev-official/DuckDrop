@@ -30,6 +30,24 @@ The page itself is the UI. Real LAN work needs a DuckDrop host that implements
 [`PROTOCOL.md`](../apps/web-pwa/PROTOCOL.md) at `/api/host` (the bundled `tools/dev-host.mjs`
 is a reference, in-memory implementation).
 
+### The working browser path: the app-served web share page
+
+The native app already serves a complete, working web UI at `http://<device-ip>:53317` while
+**Web Share** is enabled (download shared files) or the upload page is open. That page talks to
+the Rust core over the LocalSend v2 endpoints on the same origin, so a browser can really
+download the app's shared files and upload files back to it, with PIN, progress and drag/drop.
+The pages live in `packages/core/assets/web/` (`download.html`, `upload.html`, `logo.png`) and
+are embedded in the binary.
+
+Open the URL from the QR code / link shown in the app. That URL only exists on your LAN and
+while sharing is active.
+
+### The Pages site
+
+`apps/web-pwa` on GitHub Pages is a preview/demo and a host-aware PWA shell. It cannot be the
+working path for an app on your LAN: the site is HTTPS, so it cannot open LAN sockets and
+cannot call an app's plain-HTTP server (mixed content), and it cannot accept pushed files.
+
 Without a host:
 
 * demo transfers, previews, caching, themes, offline shell, and installing the PWA;
@@ -48,4 +66,5 @@ reject self-signed HTTPS certificates. That means:
 * a browser tab cannot accept a file pushed by a LocalSend phone;
 * HTTPS-only peers must be reached through the host, not directly.
 
-For direct LocalSend transfers in both directions, use the native DuckDrop app.
+For direct LocalSend transfers in both directions, use the native DuckDrop app; for browser
+transfers against it, use the app-served web share URL.

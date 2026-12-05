@@ -14,8 +14,8 @@ apps/web-pwa/
 ├── js/vendor/qrcode.js   qrcode-generator 1.4.4 (MIT, vendored — works offline)
 ├── sw.js                 app-shell cache only; /api/* is never cached
 ├── manifest.webmanifest  installable, maskable icon
-├── icons/                generated PNGs + duck.svg
-└── tools/                dev-host.mjs (reference host) · check.mjs (self-test) · make-icons.mjs
+├── icons/                generated PNGs + duck.png
+└── tools/                dev-host.mjs (reference host) · check.mjs (self-test)
 ```
 
 ## Run it
@@ -74,8 +74,8 @@ stand in for a transfer.
 ## Verify
 
 ```powershell
-node tools/check.mjs          # 14 checks: syntax, helpers, cache, QR geometry, manifest, shell assets
-node tools/make-icons.mjs     # regenerate icons (only needed if the duck changes)
+node tools/check.mjs          # 16 checks: syntax, helpers, cache, QR geometry, manifest, shell assets, version
+python ../../support/scripts/generate_icons.py   # regenerate every icon from support/branding/duck-logo.png
 ```
 
 `check.mjs` also asserts that every id `app.js` reaches for still exists in `index.html`,

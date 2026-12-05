@@ -257,6 +257,17 @@ async fn test_web_page() {
     assert_eq!(i18n["enterPin"], "Enter PIN");
     assert!(i18n.contains_key("waiting"));
 
+    let response = client
+        .get(format!("{base_url}/logo.png"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status().as_u16(), 200);
+    assert_eq!(
+        response.headers()["content-type"].to_str().unwrap(),
+        "image/png"
+    );
+
     // The register/info endpoints advertise the download API.
     let info = LsHttpClientV2::try_new_without_cert()
         .unwrap()

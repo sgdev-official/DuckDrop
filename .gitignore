@@ -5,6 +5,7 @@
 
 # Rust workspace build output
 /target/
+/target-gnu/
 
 # Linux AppImage
 /app/AppDir

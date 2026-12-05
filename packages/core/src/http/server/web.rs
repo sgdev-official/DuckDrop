@@ -68,6 +68,7 @@ pub enum WebDownloadEvent {
 const DOWNLOAD_HTML: &str = include_str!("../../../assets/web/download.html");
 const UPLOAD_HTML: &str = include_str!("../../../assets/web/upload.html");
 const ERROR_403_HTML: &str = include_str!("../../../assets/web/error-403.html");
+const LOGO_PNG: &[u8] = include_bytes!("../../../assets/web/logo.png");
 
 /// Characters that are percent-encoded in the content-disposition file name.
 /// Matches the component encoding of RFC 2396 (letters, digits and marks are kept).
@@ -303,6 +304,16 @@ pub(crate) fn i18n(state: &AppState) -> Result<Response<BoxedBody>, AppError> {
         body: &state.web.i18n,
     }
     .into_response())
+}
+
+/// The logo referenced by the browser pages via `/logo.png`.
+pub(crate) fn logo() -> Response<BoxedBody> {
+    let mut response = Response::new(full_body(LOGO_PNG));
+    response.headers_mut().insert(
+        http::header::CONTENT_TYPE,
+        http::HeaderValue::from_static("image/png"),
+    );
+    response
 }
 
 pub(crate) async fn prepare_download(

@@ -1,65 +1,180 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
     <title>DuckDrop</title>
+    <link rel="icon" type="image/png" href="/logo.png">
     <style>
+        :root {
+            --bg: #000;
+            --surface: #0f0f0f;
+            --surface-2: #171412;
+            --line: #2a2622;
+            --text: #f7f2ec;
+            --muted: #9b938c;
+            --brand: #ff6b00;
+            --brand-2: #ff8c1a;
+            --danger: #ff6b5f;
+            --success: #4ade80;
+        }
+
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+
+        html, body { min-height: 100%; }
+
         body {
-            font-family: sans-serif, system-ui;
             margin: 0;
-            line-height: 1.5;
-            text-align: center;
+            background:
+                radial-gradient(900px 420px at 50% -160px, rgba(255, 107, 0, .18), transparent 70%),
+                var(--bg);
+            color: var(--text);
+            font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .bar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 12px max(16px, env(safe-area-inset-left)) 12px max(16px, env(safe-area-inset-right));
+            background: rgba(0, 0, 0, .72);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            letter-spacing: -.02em;
+        }
+
+        .brand img { width: 36px; height: 36px; }
+        .brand span { font-size: 18px; }
+
+        .chip {
+            margin-left: auto;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--brand);
+            background: rgba(255, 107, 0, .13);
+            padding: 5px 10px;
+            border-radius: 99px;
+            white-space: nowrap;
+        }
+
+        main {
+            max-width: 560px;
+            margin: 0 auto;
+            padding: 24px 18px 70px;
         }
 
         #content {
-            box-sizing: border-box;
-            width: 100%;
-            max-width: 400px;
-            margin: 15vh auto 0;
-            padding: 1em;
-            border: 2px dashed transparent;
-            border-radius: 0.5em;
+            border: 2px dashed var(--line);
+            border-radius: 26px;
+            background: linear-gradient(180deg, var(--surface-2), var(--surface));
+            padding: 40px 24px 34px;
+            text-align: center;
+            transition: border-color .15s ease, background .15s ease;
         }
 
         #content.drag-over {
-            border-color: #00796B;
-            background-color: #E0F2F1;
+            border-color: var(--brand);
+            background: linear-gradient(180deg, rgba(255, 107, 0, .12), var(--surface));
         }
 
-        #upload-button {
-            width: 100%;
-            padding: 1em;
-            font-family: inherit;
-            font-size: 1.5em;
-            color: #FFFFFF;
-            background-color: #00796B;
-            border: none;
-            border-radius: 0.5em;
-            cursor: pointer;
+        .duck {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 14px;
+            display: block;
+            filter: drop-shadow(0 18px 30px rgba(255, 107, 0, .22));
         }
 
-        #upload-button:hover {
-            background-color: #009688;
-        }
-
-        #status-text {
-            display: none;
-            font-size: 1.5em;
-        }
-
-        #status-text.error {
-            color: #C62828;
-        }
-
-        #progress-text {
-            display: none;
-            font-size: 1.5em;
+        .headline {
+            margin: 0 0 6px;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -.02em;
         }
 
         #drop-hint {
-            margin-top: 0.75em;
-            color: #616161;
+            margin: 0 0 26px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        #upload-button {
+            display: block;
+            width: 100%;
+            padding: 15px 22px;
+            font: inherit;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: .01em;
+            color: #0b0b0b;
+            background: linear-gradient(180deg, var(--brand-2), var(--brand));
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 14px 34px rgba(255, 107, 0, .28);
+            transition: transform .12s ease, box-shadow .12s ease;
+        }
+
+        #upload-button:hover { transform: translateY(-1px); box-shadow: 0 18px 40px rgba(255, 107, 0, .36); }
+        #upload-button:active { transform: translateY(0); }
+        #upload-button:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 3px; }
+
+        #status-text,
+        #progress-text {
+            display: none;
+            margin: 22px 0 0;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        #status-text.error { color: var(--danger); }
+
+        #progress-text::before {
+            content: "";
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            margin-right: 9px;
+            border-radius: 50%;
+            background: var(--brand);
+            box-shadow: 0 0 0 5px rgba(255, 107, 0, .14);
+            animation: pulse 1.4s ease-in-out infinite;
+            vertical-align: 1px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: .45; transform: scale(.85); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        .footnote {
+            margin: 22px 0 0;
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .footnote b { color: var(--brand); font-weight: 700; }
+
+        @media (max-width: 420px) {
+            #content { padding: 30px 18px 26px; }
+            .duck { width: 96px; height: 96px; }
         }
     </style>
 </head>
@@ -68,14 +183,23 @@
     DuckDrop requires JavaScript, which is currently disabled. Please enable it and try again.
 </noscript>
 
-<h1 style="padding: 0.5em">DuckDrop</h1>
-<div id="content">
-    <button id="upload-button" type="button">Upload</button>
-    <p id="drop-hint">Place items to share.</p>
-    <input id="file-input" type="file" multiple style="display: none">
-    <p id="status-text"></p>
-    <p id="progress-text"></p>
-</div>
+<header class="bar">
+    <div class="brand"><img src="/logo.png" alt=""><span>DuckDrop</span></div>
+    <div class="chip">Send</div>
+</header>
+
+<main>
+    <div id="content">
+        <img class="duck" src="/logo.png" alt="">
+        <h1 class="headline">Send to this device</h1>
+        <p id="drop-hint">Place items to share.</p>
+        <button id="upload-button" type="button">Upload files</button>
+        <input id="file-input" type="file" multiple style="display: none">
+        <p id="status-text"></p>
+        <p id="progress-text"></p>
+    </div>
+    <p class="footnote">Sent with <b>DuckDrop</b> &middot; your files never leave this network.</p>
+</main>
 
 <script>
     var BASE_URL = '/api/localsend/v2';

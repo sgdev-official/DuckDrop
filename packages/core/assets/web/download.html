@@ -1,86 +1,200 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
     <title>DuckDrop</title>
+    <link rel="icon" type="image/png" href="/logo.png">
     <style>
+        :root {
+            --bg: #000;
+            --surface: #0f0f0f;
+            --surface-2: #171412;
+            --line: #2a2622;
+            --text: #f7f2ec;
+            --muted: #9b938c;
+            --brand: #ff6b00;
+            --brand-2: #ff8c1a;
+            --success: #4ade80;
+            --radius: 18px;
+        }
+
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+
+        html, body { min-height: 100%; }
+
         body {
-            font-family: sans-serif, system-ui;
             margin: 0;
-            line-height: 1.5;
-            text-align: center;
+            background:
+                radial-gradient(900px 420px at 50% -160px, rgba(255, 107, 0, .18), transparent 70%),
+                var(--bg);
+            color: var(--text);
+            font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        a {
-            text-decoration: none;
-            color: #FFFFFF;
+        .bar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 12px max(16px, env(safe-area-inset-left)) 12px max(16px, env(safe-area-inset-right));
+            background: rgba(0, 0, 0, .72);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--line);
         }
 
-        #file-list {
-            box-sizing: border-box;
-            width: 100%;
-            max-width: 1000px;
-            padding: 0 1em;
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            letter-spacing: -.02em;
+        }
+
+        .brand img { width: 36px; height: 36px; }
+        .brand span { font-size: 18px; }
+
+        .chip {
+            margin-left: auto;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--brand);
+            background: rgba(255, 107, 0, .13);
+            padding: 5px 10px;
+            border-radius: 99px;
+            white-space: nowrap;
+        }
+
+        main {
+            max-width: 720px;
             margin: 0 auto;
-            text-align: left;
+            padding: 26px 18px 70px;
+        }
+
+        .card {
+            background: linear-gradient(180deg, var(--surface-2), var(--surface));
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            padding: 22px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-height: 22px;
+            margin: 0 0 18px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .status:not(:empty)::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--brand);
+            box-shadow: 0 0 0 5px rgba(255, 107, 0, .14);
+        }
+
+        .status:empty { display: none; }
+
+        /* File rows, built by the script as .file-item anchors. */
+
+        #file-list, #single-file {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
 
         .file-item {
-            display: table;
-            width: 100%;
-            padding: 0.5em 1em;
-            background-color: #00796B;
-            border-radius: 0.5em;
-            margin-bottom: 1em;
-            float: left;
-            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            color: var(--text);
+            text-decoration: none;
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            transition: border-color .15s ease, background .15s ease, transform .15s ease;
         }
 
-        .file-item:hover {
-            background-color: #009688;
+        .file-item:hover,
+        .file-item:focus-visible {
+            background: #1f1a15;
+            border-color: rgba(255, 107, 0, .55);
+            transform: translateY(-1px);
+            outline: none;
         }
 
-        .file-name-cell, .file-size-cell, .file-index-cell {
-            display: table-cell;
-            vertical-align: middle;
+        .file-item:active { transform: translateY(0); }
+
+        .file-index-cell {
+            flex: none;
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--brand);
+            background: rgba(255, 107, 0, .12);
+            border-radius: 11px;
         }
 
         .file-name-cell {
-            width: 100%;
-            padding: 0 0.5em;
-        }
-
-        .file-size-cell, .file-index-cell {
-            font-size: 0.8em;
+            flex: 1 1 auto;
+            min-width: 0;
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
             white-space: nowrap;
-            color: #E0E0E0;
         }
 
-        /* Two columns layout */
-        .file-item {
-            width: 100%;
+        .file-size-cell {
+            flex: none;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            white-space: nowrap;
         }
 
-        @media screen and (min-width: 768px) {
-            #file-list.file-item {
-                width: 48%;
-                margin-right: 2%;
-            }
-            #file-list.file-item:nth-child(2n) {
-                margin-right: 0;
-            }
+        .file-item::after {
+            content: "\2193";
+            flex: none;
+            display: grid;
+            place-items: center;
+            width: 30px;
+            height: 30px;
+            font-size: 15px;
+            font-weight: 800;
+            color: #0b0b0b;
+            background: linear-gradient(180deg, var(--brand-2), var(--brand));
+            border-radius: 9px;
         }
 
-        /* Single file mode */
+        .footnote {
+            margin: 22px 0 0;
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+        }
 
-        #single-file {
-            box-sizing: border-box;
-            width: 100%;
-            text-align: left;
-            max-width: 400px;
-            padding: 0 1em;
-            margin: 0 auto;
+        .footnote b { color: var(--brand); font-weight: 700; }
+
+        @media (max-width: 420px) {
+            .card { padding: 16px; }
+            .file-size-cell { display: none; }
         }
     </style>
 </head>
@@ -89,10 +203,19 @@
     DuckDrop requires JavaScript, which is currently disabled. Please enable it and try again.
 </noscript>
 
-<h1 style="padding: 0.5em">DuckDrop</h1>
-<p id="status-text"></p>
-<div id="file-list"></div>
-<div id="single-file"></div>
+<header class="bar">
+    <div class="brand"><img src="/logo.png" alt=""><span>DuckDrop</span></div>
+    <div class="chip">Download</div>
+</header>
+
+<main>
+    <div class="card">
+        <p class="status" id="status-text"></p>
+        <div id="file-list"></div>
+        <div id="single-file"></div>
+    </div>
+    <p class="footnote">Sent with <b>DuckDrop</b> &middot; your files never leave this network.</p>
+</main>
 
 <script>
     // IMPORTANT: This script works in Internet Explorer 8!
