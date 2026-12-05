@@ -1,16 +1,18 @@
 # Deploy the web companion on Vercel
 
-`apps/web-pwa` is plain static files. The repo-root [`vercel.json`](../vercel.json) skips the
-build and serves that folder, so nothing needs to be configured in the dashboard.
+`apps/web-pwa` is plain static files. The repo-root [`vercel.json`](../vercel.json) declares a
+single Vercel **service** (`web`, root `apps/web-pwa`) and routes every public path to it. No
+build step, no `outputDirectory`, nothing to configure in the dashboard.
 
 1. Open [vercel.com/new](https://vercel.com/new) and import `sgdev-official/DuckDrop`.
-2. Framework preset: **Other**. Leave the build and install commands empty (the config already
-   sets them to `null`).
+2. Framework preset: **Services** (Vercel reads the services from `vercel.json`).
 3. Deploy. Every push to `main` redeploys; no environment variables or secrets are needed.
 
-If you set the project **Root Directory** to `apps/web-pwa`, Vercel reads
-[`apps/web-pwa/vercel.json`](../apps/web-pwa/vercel.json) instead. That also works and gives
-the same result.
+No service bindings are declared: nothing in this repository calls another service. The `cli`
+is an interactive terminal app with no HTTP entrypoint, and `server` is a long-running
+`axum` WebSocket signaling server that keeps peer state in process memory. Neither is deployed
+here: the Rust function runtime expects a single `vercel_runtime` handler, and instance-pinned
+WebSocket connections (capped at 300s on Hobby) would split paired peers across instances.
 
 ## What the deployed site can do
 

@@ -186,6 +186,20 @@ check('service worker precache list matches disk, /api never cached', () => {
   assert(/url\.pathname\.startsWith\('\/api\/'\)/.test(sw), 'api guard missing from sw');
 });
 
+check('vercel.json serves this app from one public service', () => {
+  const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, '../../vercel.json'), 'utf8'));
+  const web = cfg.services?.web;
+  assert(web, 'no web service');
+  eq(web.root, 'apps/web-pwa');
+  assert(fs.existsSync(path.join(ROOT, '../../', web.root, 'index.html')), 'service root has no index.html');
+  const last = cfg.rewrites?.at(-1);
+  eq(last?.source, '/(.*)');
+  eq(last?.destination?.service, 'web');
+  for (const svc of Object.values(cfg.services)) {
+    assert(!('bindings' in svc), 'unexpected binding: no service calls another');
+  }
+});
+
 check('version.json matches app/pubspec.yaml', () => {
   const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
   const pubspec = fs.readFileSync(path.resolve(ROOT, '../../app/pubspec.yaml'), 'utf8');

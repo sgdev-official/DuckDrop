@@ -51,9 +51,8 @@ talk straight to each other; no server, account, or app is involved. Both tabs m
 until the files finish. WebRTC uses a public STUN server to find a route; without a TURN relay
 very restrictive NATs can fail, but the same Wi-Fi almost always works.
 
-Deploy it on Vercel with the repo-root `vercel.json` (empty build, serves this folder); if the
-project Root Directory is `apps/web-pwa`, the local `vercel.json` is used instead. See
-[`../../docs/VERCEL.md`](../../docs/VERCEL.md).
+Deploy it on Vercel with the repo-root `vercel.json`, which declares one static service (`web`)
+and routes `/` to this folder. See [`../../docs/VERCEL.md`](../../docs/VERCEL.md).
 
 Point it at a real host with `?host=` (and `?t=` if the host wants a token):
 
