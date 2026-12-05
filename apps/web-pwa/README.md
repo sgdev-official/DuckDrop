@@ -52,7 +52,8 @@ until the files finish. WebRTC uses a public STUN server to find a route; withou
 very restrictive NATs can fail, but the same Wi-Fi almost always works.
 
 Deploy it on Vercel with the repo-root `vercel.json`, which declares one static service (`web`)
-and routes `/` to this folder. See [`../../docs/VERCEL.md`](../../docs/VERCEL.md).
+and routes `/` to this folder. Vercel reads the service from that config, so no framework
+preset or build command is needed. See [`../../docs/VERCEL.md`](../../docs/VERCEL.md).
 
 Point it at a real host with `?host=` (and `?t=` if the host wants a token):
 
